@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>JUPEB AI Tutor</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+
+        .chat-box {
+            height: 420px;
+            overflow-y: auto;
+            background: #ffffff;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .user-msg {
+            background: #0d6efd;
+            color: white;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            align-self: flex-end;
+            max-width: 80%;
+        }
+
+        .ai-msg {
+            background: #e9ecef;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            max-width: 80%;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar navbar-dark bg-primary">
+        <div class="container-fluid">
+            <span class="navbar-brand">
+                <i class="bi bi-mortarboard-fill"></i> JUPEB AI Tutor
+            </span>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row">
+            <!-- CHAT -->
+            <div class="col-md-8">
+                <div class="card shadow">
+                    <div class="card-header bg-success text-white">
+                        <i class="bi bi-chat-dots"></i> Ask JUPEB AI (Biology, Maths, Chemistry, Physics)
+                    </div>
+                    <div class="card-body chat-box d-flex flex-column" id="chatBox"></div>
+                    <div class="card-footer">
+                        <div class="input-group">
+                            <input type="text" id="question" class="form-control" placeholder="Ask a JUPEB question...">
+                            <button class="btn btn-primary" onclick="askAI()">
+                                <i class="bi bi-send"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SIDE PANEL -->
+            <div class="col-md-4 mt-3 mt-md-0">
+                <div class="card shadow">
+                    <div class="card-header bg-warning">
+                        <i class="bi bi-pencil-square"></i> Exam Tools
+                    </div>
+                    <div class="card-body">
+                        <button class="btn btn-outline-primary w-100 mb-2">
+                            <i class="bi bi-journal-check"></i> Start Mock Test
+                        </button>
+                        <button class="btn btn-outline-success w-100 mb-2">
+                            <i class="bi bi-graph-up"></i> View Progress
+                        </button>
+                        <button class="btn btn-outline-dark w-100">
+                            <i class="bi bi-speedometer2"></i> Dashboard
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function addMessage(text, type) {
+            const box = document.getElementById("chatBox");
+            const div = document.createElement("div");
+            div.className = type === "user" ? "user-msg align-self-end" : "ai-msg";
+            div.innerText = text;
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function askAI() {
+            const q = document.getElementById("question").value;
+            if (!q) return;
+            addMessage(q, "user");
+            document.getElementById("question").value = "";
+
+            fetch("/ask", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ question: q })
+            })
+                .then(res => res.json())
+                .then(data => addMessage(data.answer, "ai"));
+        }
+    </script>
+
+</body>
+
+</html>
